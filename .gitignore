@@ -36,3 +36,4 @@ opencode.json
 /credentials/
 .playwright-mcp
 *.zip
+*.sql
