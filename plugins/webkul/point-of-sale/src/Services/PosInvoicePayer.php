@@ -10,6 +10,7 @@ use Webkul\Account\Facades\Account as AccountFacade;
 use Webkul\Account\Models\Account;
 use Webkul\Account\Models\Move;
 use Webkul\Account\Models\MoveLine;
+use Webkul\PointOfSale\Enums\PaymentMethodType;
 use Webkul\PointOfSale\Exceptions\PosConfigurationException;
 use Webkul\PointOfSale\Models\Order;
 use Webkul\PointOfSale\Models\Payment;
@@ -45,6 +46,7 @@ class PosInvoicePayer
                 'amount'  => float_round((float) $rows->sum('amount'), precisionDigits: 4),
             ])
             ->filter(fn (array $tender): bool => ! float_is_zero($tender['amount'], precisionDigits: 2))
+->filter(fn (array $tender): bool => $tender['payment']->paymentMethod?->type !== PaymentMethodType::PAY_LATER)
             ->each(function (array $tender) use ($invoice, $order, $receivableLine, $posReceivable): void {
                 try {
                     $move = DB::transaction(fn (): Move => $this->paymentMove(
