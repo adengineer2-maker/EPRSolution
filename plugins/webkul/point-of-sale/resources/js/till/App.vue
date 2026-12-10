@@ -1,5 +1,6 @@
 <script setup>
-import { inject } from 'vue'
+import { inject, ref, computed, watch } from 'vue'
+import CustomerStage from './components/CustomerStage.vue'
 import OrderTabs from './components/OrderTabs.vue'
 import ProductGrid from './components/ProductGrid.vue'
 import FloorScreen from './components/FloorScreen.vue'
@@ -44,6 +45,29 @@ import DraftOrdersModal from './components/DraftOrdersModal.vue'
 const till = inject('till')
 
 const state = till.state
+const stage = ref(till.activeOrder?.lines?.length || till.activeOrder?.partner_id ? 'cart' : 'select')
+
+const showPicker = computed(() => stage.value === 'select' && state.screen === 'products' && !till.isCustomerLocked)
+
+watch(() => state.screen, (to, from) => {
+    if (from === 'receipt' && to === 'products') {
+        stage.value = 'select'
+    }
+})
+
+watch(() => till.activeOrder?.lines?.length, (count) => {
+    if (count && stage.value === 'select') {
+        stage.value = 'cart'
+    }
+})
+
+function backToCustomers() {
+    if (till.activeOrder?.lines?.length) {
+        till.newOrder()
+    }
+
+    stage.value = 'select'
+}
 </script>
 
 <template>
@@ -127,6 +151,18 @@ const state = till.state
             </section>
 
             <aside class="flex min-h-0 min-w-0 flex-col gap-[clamp(0.375rem,1vh,0.75rem)] overflow-y-auto">
+                            <CustomerStage v-if="showPicker" @picked="stage = 'cart'" />
+
+            <template v-else>
+                <button
+                    v-if="state.screen === 'products' && !till.isCustomerLocked"
+                    type="button"
+                    class="flex-none self-start rounded-lg border border-gray-200 bg-white px-3 py-1.5 text-xs font-semibold text-gray-950 transition-colors hover:border-gray-300 dark:border-gray-700 dark:bg-gray-900 dark:text-white"
+                    @click="backToCustomers()"
+                >
+                    &larr; Customer
+                </button>
+
                 <OrderTabs />
 
                 <Cart class="flex-auto" />
@@ -134,6 +170,7 @@ const state = till.state
                 <Numpad v-if="state.screen === 'products'" class="flex-none" />
 
                 <PaymentPad v-else-if="state.screen === 'payment'" class="flex-none" />
+            </template>
             </aside>
         </div>
 
