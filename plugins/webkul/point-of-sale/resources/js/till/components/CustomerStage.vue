@@ -63,22 +63,7 @@ function saveCustomer() {
 
 <template>
     <div class="flex min-h-0 flex-auto flex-col gap-3 overflow-hidden rounded-xl border border-gray-200 bg-white p-3 dark:border-gray-700 dark:bg-gray-900">
-        <div class="grid flex-none grid-cols-2 gap-2">
-            <div class="flex flex-col items-center rounded-xl border border-primary-600 bg-primary-50 px-3 py-2.5 text-center ring-1 ring-primary-600 dark:border-primary-500 dark:bg-primary-500/15">
-                <span class="text-sm font-semibold text-primary-700 dark:text-primary-300">Invoice</span>
-                <span class="text-[0.6875rem] text-gray-500 dark:text-gray-400">New Sale</span>
-            </div>
-
-            <div
-                class="flex cursor-not-allowed flex-col items-center rounded-xl border border-gray-200 px-3 py-2.5 text-center opacity-50 dark:border-gray-700"
-                title="Coming in the next step"
-            >
-                <span class="text-sm font-semibold text-gray-950 dark:text-white">Return</span>
-                <span class="text-[0.6875rem] text-gray-500 dark:text-gray-400">Stock Return</span>
-            </div>
-        </div>
-
-        <div class="flex flex-none items-center gap-2">
+            <div class="flex flex-none items-center gap-2">
             <input
                 v-model="state.customerSearch"
                 type="search"

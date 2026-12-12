@@ -1,6 +1,8 @@
 <script setup>
 import { inject, ref, computed, watch } from 'vue'
 import CustomerStage from './components/CustomerStage.vue'
+import ReturnStage from './components/ReturnStage.vue'
+import ModeCards from './components/ModeCards.vue'
 import OrderTabs from './components/OrderTabs.vue'
 import ProductGrid from './components/ProductGrid.vue'
 import FloorScreen from './components/FloorScreen.vue'
@@ -45,6 +47,7 @@ import DraftOrdersModal from './components/DraftOrdersModal.vue'
 const till = inject('till')
 
 const state = till.state
+const mode = ref('invoice')
 const stage = ref(till.activeOrder?.lines?.length || till.activeOrder?.partner_id ? 'cart' : 'select')
 
 const showPicker = computed(() => stage.value === 'select' && state.screen === 'products' && !till.isCustomerLocked)
@@ -151,7 +154,13 @@ function backToCustomers() {
             </section>
 
             <aside class="flex min-h-0 min-w-0 flex-col gap-[clamp(0.375rem,1vh,0.75rem)] overflow-y-auto">
-                            <CustomerStage v-if="showPicker" @picked="stage = 'cart'" />
+                           <div v-if="showPicker" class="flex min-h-0 flex-auto flex-col gap-3">
+    <ModeCards v-model="mode" />
+
+    <CustomerStage v-if="mode === 'invoice'" @picked="stage = 'cart'" />
+
+    <ReturnStage v-else @picked="stage = 'cart'" />
+</div>
 
             <template v-else>
                 <button
