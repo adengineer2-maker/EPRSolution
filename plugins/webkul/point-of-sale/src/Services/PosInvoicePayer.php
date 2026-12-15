@@ -46,8 +46,7 @@ class PosInvoicePayer
                 'amount'  => float_round((float) $rows->sum('amount'), precisionDigits: 4),
             ])
             ->filter(fn (array $tender): bool => ! float_is_zero($tender['amount'], precisionDigits: 2))
-->filter(fn (array $tender): bool => $tender['payment']->paymentMethod?->type !== PaymentMethodType::PAY_LATER)
-            ->each(function (array $tender) use ($invoice, $order, $receivableLine, $posReceivable): void {
+            ->filter(fn (array $tender): bool => ! $tender['payment']->paymentMethod?->is_split_transaction)            ->each(function (array $tender) use ($invoice, $order, $receivableLine, $posReceivable): void {
                 try {
                     $move = DB::transaction(fn (): Move => $this->paymentMove(
                         $invoice,
