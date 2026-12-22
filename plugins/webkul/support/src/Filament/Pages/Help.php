@@ -21,6 +21,11 @@ class Help extends Page
         return __('support::filament/pages/help.navigation.label');
     }
 
+    public static function shouldRegisterNavigation(): bool
+    {
+        return false;
+    }
+
     public static function getNavigationGroup(): string|\UnitEnum
     {
         return NavigationGroup::Help;
