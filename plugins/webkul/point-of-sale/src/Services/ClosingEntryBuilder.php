@@ -260,6 +260,10 @@ class ClosingEntryBuilder
                     continue;
                 }
 
+                if ($order->is_invoiced && $payment->paymentMethod?->is_split_transaction) {
+                    continue;
+                }
+
                 $account = $this->accounts->receivableAccountFor($session->config, $payment->paymentMethod);
 
                 if (! $account) {
@@ -294,9 +298,9 @@ class ClosingEntryBuilder
         $cleared = 0.0;
 
         foreach ($orders->filter(fn (Order $order): bool => (bool) $order->is_invoiced) as $order) {
-            [$paid, $open] = $order->payments->partition(
-                fn (Payment $payment): bool => $payment->account_move_id !== null,
-            );
+                        [$paid, $open] = $order->payments
+                ->reject(fn (Payment $payment): bool => (bool) $payment->paymentMethod?->is_split_transaction)
+                ->partition(fn (Payment $payment): bool => $payment->account_move_id !== null);
 
             $cleared += (float) $paid->sum('amount');
 
